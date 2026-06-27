@@ -1,0 +1,20 @@
+{
+  "_about": "Edit this file. It is the only thing the ranker reads about you. point.me handles transfer ratios/bonuses; you do not configure those here.",
+
+  "currencies": ["venture_x", "amex_mr", "delta_skymiles"],
+
+  "_valuations_cpp": "Your personal value per point, in cents. This is the opportunity cost used to turn points into dollars. Biggest lever on the recommendation -- tune to taste.",
+  "valuations_cpp": {
+    "venture_x": 1.85,
+    "amex_mr": 2.0,
+    "delta_skymiles": 1.25
+  },
+
+  "_cash_equivalent_cpp": "Currencies that can pay any cash fare at a fixed rate (Capital One Travel portal + purchase eraser = 1.0). Ranker auto-adds a 'pay cash fare with these points' option.",
+  "cash_equivalent_cpp": {
+    "venture_x": 1.0
+  },
+
+  "_min_acceptable_cpp": "Points redemptions below this value (cents per point) get flagged as poor value.",
+  "min_acceptable_cpp": 1.3
+}

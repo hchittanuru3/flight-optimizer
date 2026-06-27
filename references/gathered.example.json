@@ -1,0 +1,22 @@
+{
+  "trip": {
+    "type": "roundtrip",
+    "legs": [
+      { "from": "JFK", "to": "TPA", "date_range": "2026-08-14..2026-08-16" },
+      { "from": "TPA", "to": "JFK", "date_range": "2026-08-20..2026-08-22" }
+    ]
+  },
+  "options": [
+    { "source": "capital_one", "scope": "trip", "cabin": "economy", "cash_usd": 318, "detail": "Delta, 1 stop, via CapOne portal" },
+    { "source": "delta", "scope": "trip", "cabin": "economy", "cash_usd": 296, "detail": "DL nonstop both ways" },
+    { "source": "delta", "scope": "trip", "cabin": "economy", "points": 23000, "points_currency": "delta_skymiles", "taxes_usd": 11.2, "detail": "DL SkyMiles award RT" },
+    { "source": "point_me", "scope": "trip", "cabin": "economy", "points": 25000, "points_currency": "amex_mr", "taxes_usd": 11.2, "detail": "DL via Virgin/Flying Blue RT" },
+
+    { "source": "delta", "scope": "leg:0", "cabin": "economy", "cash_usd": 142, "detail": "DL nonstop JFK-TPA" },
+    { "source": "point_me", "scope": "leg:0", "cabin": "economy", "points": 9000, "points_currency": "amex_mr", "taxes_usd": 5.6, "detail": "DL via Flying Blue one-way" },
+    { "source": "capital_one", "scope": "leg:0", "cabin": "economy", "cash_usd": 150, "detail": "portal one-way" },
+
+    { "source": "delta", "scope": "leg:1", "cabin": "economy", "cash_usd": 168, "detail": "DL nonstop TPA-JFK" },
+    { "source": "point_me", "scope": "leg:1", "cabin": "economy", "points": 14000, "points_currency": "venture_x", "taxes_usd": 5.6, "detail": "via Aeroplan one-way" }
+  ]
+}
