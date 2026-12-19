@@ -1,0 +1,88 @@
+{
+  "_note": "Illustrative prices only \u2014 shows the flexible-date shape (return on either of two days).",
+  "trip": {
+    "type": "roundtrip",
+    "legs": [
+      {
+        "from": "NYC",
+        "to": "DFW",
+        "date_range": "2027-03-05..2027-03-05"
+      },
+      {
+        "from": "DFW",
+        "to": "NYC",
+        "date_range": "2027-03-12..2027-03-13"
+      }
+    ]
+  },
+  "options": [
+    {
+      "source": "google_flights",
+      "scope": "trip",
+      "dates": "2027-03-05/2027-03-12",
+      "cash_usd": 412,
+      "detail": "AA LGA-DFW nonstop, main cabin"
+    },
+    {
+      "source": "capital_one",
+      "scope": "trip",
+      "dates": "2027-03-05/2027-03-12",
+      "cash_usd": 418,
+      "detail": "AA LGA-DFW nonstop, main cabin"
+    },
+    {
+      "source": "point_me",
+      "scope": "trip",
+      "dates": "2027-03-05/2027-03-12",
+      "points": 25000,
+      "points_currency": "venture_x",
+      "taxes_usd": 11.2,
+      "detail": "AA via Etihad Guest"
+    },
+    {
+      "source": "google_flights",
+      "scope": "trip",
+      "dates": "2027-03-05/2027-03-13",
+      "cash_usd": 356,
+      "detail": "Spirit EWR-DFW nonstop, bare fare (2x carry-on each way)",
+      "extras_usd": 140
+    },
+    {
+      "source": "capital_one",
+      "scope": "trip",
+      "dates": "2027-03-05/2027-03-13",
+      "cash_usd": 371,
+      "detail": "DL JFK-DFW nonstop, main"
+    },
+    {
+      "source": "google_flights",
+      "scope": "leg:0",
+      "dates": "2027-03-05",
+      "cash_usd": 189,
+      "detail": "WN LGA-DAL 1 stop"
+    },
+    {
+      "source": "point_me",
+      "scope": "leg:0",
+      "dates": "2027-03-05",
+      "points": 12500,
+      "points_currency": "amex_mr",
+      "taxes_usd": 5.6,
+      "detail": "DL via Flying Blue"
+    },
+    {
+      "source": "google_flights",
+      "scope": "leg:1",
+      "dates": "2027-03-12",
+      "cash_usd": 231,
+      "detail": "AA DFW-LGA nonstop"
+    },
+    {
+      "source": "google_flights",
+      "scope": "leg:1",
+      "dates": "2027-03-13",
+      "cash_usd": 164,
+      "detail": "UA DFW-EWR nonstop"
+    }
+  ]
+}

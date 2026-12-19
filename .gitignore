@@ -16,3 +16,6 @@ __pycache__/
 
 # gstack runtime state (local only)
 .gstack/
+
+# Personal config: balances, cards, status, valuations (copy from config.example.json)
+config.json

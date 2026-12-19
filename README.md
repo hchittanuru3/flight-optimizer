@@ -3,17 +3,16 @@
 A [Claude Code](https://claude.com/claude-code) **skill** that finds the cheapest
 way to book a trip across **cash and points**, using your own credit-card rewards.
 
-It scrapes two surfaces in a real browser, normalizes every option to a single
-comparable number (effective dollars), and recommends the cheapest combination —
-weighing cash against points on a per-leg basis.
+It drives your real Chrome (via Claude in Chrome) to search fares, normalizes
+every option to a single comparable number (effective dollars), and recommends
+the cheapest combination. It weighs cash against points per leg and across
+flexible dates ("back the 12th or 13th").
 
 ## How it works
 
-Two surfaces cover everything (it deliberately does **not** scrape airline sites
-like delta.com — they hard-block automation and add nothing the two below don't):
-
 | Surface | Provides |
 |---|---|
+| **Google Flights** | Fast discovery of the cheapest cash fares across all airports in a metro and every acceptable date, plus one-way splits. |
 | **Capital One Travel** | Cash fares for all airlines (incl. Delta). It's also where you book for Venture X earning, so the portal price is the cash number that matters. |
 | **point.me** | Award/points prices for all programs (incl. Delta SkyMiles direct **and** the best transfer route, e.g. Amex MR → Delta). Also shows each flight's cash price as a secondary anchor. |
 
@@ -22,10 +21,11 @@ currency to use), so this skill never does transfer math — it gathers prices a
 ranks them.
 
 The split of labor:
-- **The browser** (gstack `/browse`, headed mode) is the hands that scrape.
+- **The browser** (Claude in Chrome, your signed-in Chrome) is the hands.
 - **`scripts/ranker.py`** is the brain. It converts every option to effective
   dollars (`cash + taxes + points × your-valuation`), reports the cents-per-point
-  you'd get, and compares one whole-trip booking against the best mix of one-ways.
+  you'd get, ranks each date combination separately, and compares one whole-trip
+  booking against the best mix of one-ways.
 
 ## Install
 
@@ -39,32 +39,34 @@ git clone https://github.com/hchittanuru3/flight-optimizer.git \
 Then invoke it in Claude Code:
 
 ```
-/flight-optimizer find the best round trip NYC to Dallas around Jul 14-21
+/flight-optimizer cheapest round trip NYC to Dallas, out Mar 5, back Mar 12 or 13
 ```
 
 ### Requirements
 
 - [Claude Code](https://claude.com/claude-code)
-- The gstack `/browse` skill (headed "GStack Browser") for scraping
+- [Claude in Chrome](https://claude.com/chrome) connected to Claude Code
+  (`/chrome`), with Chrome signed in to Capital One Travel and point.me
 - Python 3 (standard library only — no pip installs)
 
 ## Configure
 
-`config.json` is the **only** thing the ranker knows about you: which point
-currencies you hold and your **personal valuation** of each (cents per point).
-These valuations are the single biggest lever on the recommendation — tune them.
-
-```jsonc
-{
-  "currencies": ["venture_x", "amex_mr", "delta_skymiles"],
-  "valuations_cpp": { "venture_x": 1.85, "amex_mr": 2.0, "delta_skymiles": 1.25 },
-  "cash_equivalent_cpp": { "venture_x": 1.0 },  // portal/eraser fixed rate
-  "min_acceptable_cpp": 1.3                       // flag redemptions below this
-}
+```bash
+cp config.example.json config.json   # config.json is gitignored; it holds your personal data
 ```
 
-> The valuations shipped here are an example. Edit `config.json` to match your
-> own wallet and how you value each currency. point.me owns transfer ratios and
+`config.json` is the **only** thing the ranker knows about you:
+
+- **`currencies` / `valuations_cpp`** — which points you hold and what each is
+  worth to you (cents per point). The single biggest lever on the recommendation.
+- **`cards`** — earn rates per booking channel; the ranker pays with your best
+  card for each option and subtracts the points earned back.
+- **`flight_earn`** — miles for flying a cash ticket (e.g. Delta 5–11/$ by tier).
+- **`status_earn`** — elite credit such as Delta MQDs (report-only unless you
+  give an MQD a value).
+- **`balances`** — optional; lets the skill say which points to burn.
+
+> The example values are a starting point. point.me owns transfer ratios and
 > bonuses — never put those here.
 
 ## Run the ranker directly
@@ -76,17 +78,17 @@ The browser step produces a `gathered.json` (see
 python scripts/ranker.py --input gathered.json --config config.json --explain
 ```
 
-`references/gathered.example.json` is a worked example you can run today.
+`references/gathered.example.json` and `references/gathered.flex-example.json`
+(flexible dates, bag fees) are worked examples you can run today.
 
 ## Files
 
 - `SKILL.md` — the skill definition Claude follows
 - `scripts/ranker.py` — cash-vs-points ranker (deterministic, stdlib only)
-- `scripts/firefox_cookies.py` — helper to side-load Firefox/Zen cookies for the
-  Capital One cash fast-path
 - `references/gathered_schema.md` — the scrape → ranker data contract
-- `references/gathered.example.json` — a worked example
-- `config.json` — your currencies and personal point valuations
+- `references/gathered.example.json`, `references/gathered.flex-example.json` — worked examples
+- `config.example.json` — template for your (gitignored) `config.json`: currencies,
+  valuations, cards, earn rates
 
 ## License
 
