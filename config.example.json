@@ -1,57 +1,163 @@
 {
-  "_about": "Copy to config.json (gitignored) and edit. It is the only thing the ranker reads about you. point.me handles transfer ratios/bonuses; you do not configure those here.",
-
-  "currencies": ["venture_x", "amex_mr", "delta_skymiles"],
-
+  "_about": "Copy to config.json (gitignored) and edit. It is the only thing the ranker reads about you. Transfer ratios live in transfer_partners (used for seats.aero awards); point.me results are already in bank points.",
+  "currencies": [
+    "venture_x",
+    "amex_mr",
+    "delta_skymiles"
+  ],
   "_valuations_cpp": "Your personal value per point, in cents: the opportunity cost used to turn points into dollars. Biggest lever on the recommendation. Rough guide: cash floors are ~1.0 (Capital One eraser, Amex Travel flights, Delta Pay with Miles); blog valuations (1.7-2.0 for transferable currencies) assume premium international redemptions. If you mostly accumulate, sit in between.",
   "valuations_cpp": {
     "venture_x": 1.6,
     "amex_mr": 1.7,
     "delta_skymiles": 1.15
   },
-
   "_balances": "Optional, informational: last known balances. The skill uses them to say which points to burn.",
   "balances": {
-    "venture_x": { "points": null, "as_of": null },
-    "amex_mr": { "points": null, "as_of": null },
-    "delta_skymiles": { "points": null, "as_of": null }
+    "venture_x": {
+      "points": null,
+      "as_of": null
+    },
+    "amex_mr": {
+      "points": null,
+      "as_of": null
+    },
+    "delta_skymiles": {
+      "points": null,
+      "as_of": null
+    }
   },
-
   "_cash_equivalent_cpp": "Currencies that can pay any cash fare at a fixed rate (Capital One Travel portal + purchase eraser = 1.0). Ranker auto-adds a 'pay cash fare with these points' option.",
   "cash_equivalent_cpp": {
     "venture_x": 1.0
   },
-
   "_min_acceptable_cpp": "Points redemptions below this value (cents per point) get flagged as poor value.",
   "min_acceptable_cpp": 1.3,
-
   "_cards": "Cards you pay with. rates = points per $ by booking channel (the option's `source`: capital_one, delta, southwest, ...); 'default' = anything else. The ranker picks your best card per option and subtracts what it earns (at valuations_cpp). Example cards below; replace with yours.",
   "cards": {
     "capital_one_card": {
       "earns": "venture_x",
-      "rates": { "capital_one": 5, "default": 2 }
+      "rates": {
+        "capital_one": 5,
+        "default": 2
+      }
     },
     "amex_card": {
       "earns": "amex_mr",
-      "rates": { "delta": 3, "southwest": 3, "american": 3, "united": 3, "jetblue": 3, "alaska": 3, "amex_travel": 3, "default": 1 }
+      "rates": {
+        "delta": 3,
+        "southwest": 3,
+        "american": 3,
+        "united": 3,
+        "jetblue": 3,
+        "alaska": 3,
+        "amex_travel": 3,
+        "default": 1
+      }
     },
     "delta_cobrand": {
       "earns": "delta_skymiles",
-      "rates": { "delta": 3, "default": 1 },
-      "status": { "unit": "MQD", "per_usd": 0.05 }
+      "rates": {
+        "delta": 3,
+        "default": 1
+      },
+      "status": {
+        "unit": "MQD",
+        "per_usd": 0.05
+      }
     }
   },
-
   "_flight_earn": "Miles earned by flying a cash/portal ticket, keyed by the option's `airline`. Delta: 5/$ General member (Silver 7, Gold 8, Platinum 9, Diamond 11). Awards earn nothing.",
   "flight_earn": {
-    "delta": { "currency": "delta_skymiles", "miles_per_usd": 5 }
+    "delta": {
+      "currency": "delta_skymiles",
+      "miles_per_usd": 5
+    }
   },
-
   "_base_fare_share": "Share of a cash fare that is base fare (earns miles/MQDs); the rest is taxes.",
   "base_fare_share": 0.88,
-
   "_status_earn": "Elite-status credit. Delta MQDs: 1 per $ of base fare on Delta tickets (incl. portal bookings with your SkyMiles number attached), plus card spend. value_cents = what 1 MQD is worth to you; 0 = report only. Raise it when a tier is within reach this year.",
   "status_earn": {
-    "delta": { "unit": "MQD", "per_usd_base": 1, "value_cents": 0 }
+    "delta": {
+      "unit": "MQD",
+      "per_usd_base": 1,
+      "value_cents": 0
+    }
+  },
+  "_transfer_partners": "Converts seats.aero award prices (airline miles) into your bank points. See _note inside.",
+  "transfer_partners": {
+    "_note": "Program miles you get per 1 bank point, keyed by seats.aero program name. Base ratios pulled from seats.aero list_transfer_program_mileage_programs on 2026-12-19 (re-pull periodically; bonuses not included). Transfers are irreversible; only transfer after award space is confirmed.",
+    "aeromexico": {
+      "venture_x": 1,
+      "amex_mr": 1.6
+    },
+    "aeroplan": {
+      "venture_x": 1,
+      "amex_mr": 1
+    },
+    "asiamiles": {
+      "venture_x": 1,
+      "amex_mr": 0.8
+    },
+    "british": {
+      "venture_x": 1,
+      "amex_mr": 1
+    },
+    "copa": {
+      "venture_x": 0.75
+    },
+    "delta": {
+      "amex_mr": 1,
+      "delta_skymiles": 1
+    },
+    "emirates": {
+      "venture_x": 0.75,
+      "amex_mr": 0.8
+    },
+    "etihad": {
+      "venture_x": 1
+    },
+    "eva": {
+      "venture_x": 0.75
+    },
+    "finnair": {
+      "venture_x": 1
+    },
+    "flyingblue": {
+      "venture_x": 1,
+      "amex_mr": 1
+    },
+    "iberia": {
+      "amex_mr": 1
+    },
+    "jal": {
+      "venture_x": 0.75
+    },
+    "jetblue": {
+      "venture_x": 0.6,
+      "amex_mr": 0.8
+    },
+    "lifemiles": {
+      "venture_x": 1,
+      "amex_mr": 1
+    },
+    "qantas": {
+      "venture_x": 1,
+      "amex_mr": 1
+    },
+    "qatar": {
+      "venture_x": 1,
+      "amex_mr": 1
+    },
+    "singapore": {
+      "venture_x": 1,
+      "amex_mr": 1
+    },
+    "turkish": {
+      "venture_x": 1
+    },
+    "virginatlantic": {
+      "venture_x": 1,
+      "amex_mr": 1
+    }
   }
 }

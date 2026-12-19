@@ -5,7 +5,7 @@ description: >-
   own cards (Capital One Venture X, Amex MR, Delta SkyMiles). Drives the user's
   real Chrome via Claude in Chrome to sweep Google Flights (cheapest cash across
   dates and airports), confirm on Capital One Travel (where cash gets booked),
-  and price awards on point.me, then ranks every option, including flexible
+  and price awards via the seats.aero MCP (point.me as fallback), then ranks every option, including flexible
   date combinations and split one-ways, by effective dollars. Use whenever the
   user wants to book or price a flight, asks "cheapest flights to X", "what's
   the best way to fly X to Y", mentions points/miles for a trip, asks
@@ -15,9 +15,10 @@ description: >-
 # Flight Optimizer
 
 Find the cheapest way to cover a trip, weighing cash against points per leg and
-across every acceptable date. point.me already handles transfer ratios and
-bonuses, so this skill does NOT do transfer math: it gathers prices, normalizes
-them to one comparable number, and lets `scripts/ranker.py` decide.
+across every acceptable date. The skill gathers prices, normalizes them to one
+comparable number, and lets `scripts/ranker.py` decide. Award prices from
+seats.aero are in airline-program miles; the ranker converts them to bank points
+with `config.json` `transfer_partners`. Never do transfer math by hand.
 
 **Roles:** Claude in Chrome is the hands. `scripts/ranker.py` is the brain.
 Never do money-vs-points arithmetic by eyeballing pages; always run the ranker.
@@ -44,8 +45,8 @@ Load the `anthropic-skills:chrome-browser` skill and follow it. Load the
 `mcp__claude-in-chrome__*` tools in one ToolSearch call (tabs_context_mcp,
 tabs_create_mcp, navigate, get_page_text, find, read_page, computer,
 form_input, tabs_close_mcp), call `tabs_context_mcp`, and work in new tabs.
-The user's Chrome is already signed in to Capital One and point.me, so there is
-no login step. If a page shows a login wall, ask the user to sign in there and
+The user's Chrome is normally signed in to Capital One (and point.me for the
+fallback), so there is usually no login step. If a page shows a login wall, ask the user to sign in there and
 wait.
 
 If the Claude in Chrome tools are missing or not connected, stop and tell the
@@ -90,17 +91,34 @@ covers small gaps.
 - Record cash fares with `source:"capital_one"` (`points: null`). Don't compute
   portal points; the ranker adds the "cover with Venture X @1cpp" option itself.
 
-### Step 3: point.me (awards)
-Search point.me for the same route and dates. It is slow (~1-2 min per
-search), so search only the date combos still in contention after Steps 1-2,
-plus one-ways if splitting looks competitive.
-**The point.me account may be SHARED, so its balances are not the user's.** In
-the "Points programs" dropdown, filter to ONLY the programs in `config.json`
-`currencies`, and re-apply it on every new search (it resets). Ignore the
-headline price if it's from a program not in config (e.g. Bilt).
-- Record `points`, `points_currency` (the currency point.me says to transfer
-  from), and `taxes_usd`, with `source:"point_me"`.
-- Delta SkyMiles awards come from here too. No need to visit delta.com.
+### Step 3: Awards — seats.aero MCP (primary)
+Use the `seats-aero` MCP server (`mcp__seats-aero__*`; load its tools with one
+ToolSearch for "seats aero"). It returns cached award availability per airline
+program, for each leg and date, in every cabin, without a browser.
+- Search each leg separately (one-way), across the date window, in the cabins
+  in play. Awards are priced per direction, so one-ways are the norm.
+- Filter with `transfer_partners: ["capitalone","amexus"]` (plus a separate
+  `programs: ["delta"]` search for SkyMiles). Keep only programs present in
+  `config.json` `transfer_partners`; anything else isn't bookable with the
+  user's points. If `transfer_partners` looks stale, refresh it from
+  `list_transfer_program_mileage_programs` (capitalone, amexus).
+- Record each as `source:"seats_aero"`, `program` (the seats.aero source name,
+  e.g. `aeroplan`), `points` = program miles, `taxes_usd`, `airline` (operating
+  carrier), and **leave `points_currency` empty** so the ranker expands it into
+  one option per bank currency that can pay it.
+- Results are cached, not live. Before telling the user to transfer, confirm
+  the space on the program's own site (or a seats.aero live search if the
+  account allows it). Never transfer for the user.
+- Without a seats.aero Pro login, search is limited to ~60 days out with a
+  daily cap; if a search fails for that reason, say so and use the fallback.
+
+**Fallback: point.me in the browser.** Slow (~1-2 min per search) and the free
+plan shows only 15 cached results. **The point.me account may be SHARED, so its
+balances are not the user's.** Filter "Points programs" to the user's
+currencies when the plan allows. point.me results are already in bank points:
+record `points`, `points_currency` and `taxes_usd` with `source:"point_me"`.
+
+Delta SkyMiles awards: seats.aero `delta`, or the Miles toggle on delta.com.
 
 ### Step 4: Assemble gathered.json
 One JSON object per distinct option, matching `references/gathered_schema.md`.
@@ -136,8 +154,9 @@ Then give 2-3 alternatives and call out:
 `config.example.json` to `config.json` and fill it in with the user.
 It is all the ranker knows about the user: currencies held and
 **personal valuations** (cents per point). If the user disagrees with a pick,
-check `valuations_cpp` first. point.me owns ratios and bonuses; never put them
-here. `cards` (earn per booking channel), `flight_earn` (miles per $ flown, by
+check `valuations_cpp` first. `transfer_partners` holds bank→program ratios
+for seats.aero awards; when a transfer bonus is running, mention it but don't
+edit the table for a temporary bonus unless the user asks. `cards` (earn per booking channel), `flight_earn` (miles per $ flown, by
 airline) and `status_earn` (e.g. Delta MQDs; `value_cents: 0` = report only)
 drive earn-back. `balances` records what the user holds. When a transfer
 redemption clears `min_acceptable_cpp`, lead with it and name the transfer

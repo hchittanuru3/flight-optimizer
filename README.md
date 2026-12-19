@@ -14,11 +14,11 @@ flexible dates ("back the 12th or 13th").
 |---|---|
 | **Google Flights** | Fast discovery of the cheapest cash fares across all airports in a metro and every acceptable date, plus one-way splits. |
 | **Capital One Travel** | Cash fares for all airlines (incl. Delta). It's also where you book for Venture X earning, so the portal price is the cash number that matters. |
-| **point.me** | Award/points prices for all programs (incl. Delta SkyMiles direct **and** the best transfer route, e.g. Amex MR → Delta). Also shows each flight's cash price as a secondary anchor. |
+| **seats.aero** (MCP) | Award availability by airline program, per leg, date and cabin — no browser needed. Priced in program miles; the ranker converts them to your bank points via `transfer_partners`. |
+| **point.me** (fallback) | Award prices already converted to bank points; used when seats.aero can't answer. |
 
-point.me already does the hard award math (transfer ratios, bonuses, which
-currency to use), so this skill never does transfer math — it gathers prices and
-ranks them.
+Transfer ratios live in `config.json` `transfer_partners`, so the ranker — not
+the model — does the conversion from airline miles to your bank points.
 
 The split of labor:
 - **The browser** (Claude in Chrome, your signed-in Chrome) is the hands.
@@ -46,7 +46,11 @@ Then invoke it in Claude Code:
 
 - [Claude Code](https://claude.com/claude-code)
 - [Claude in Chrome](https://claude.com/chrome) connected to Claude Code
-  (`/chrome`), with Chrome signed in to Capital One Travel and point.me
+  (`/chrome`), with Chrome signed in to Capital One Travel
+- The seats.aero MCP server (official, remote):
+  `claude mcp add --transport http seats-aero https://seats.aero/mcp`, then
+  `/mcp` to sign in. Works without an account for flights ≤60 days out; a
+  seats.aero Pro login unlocks the full year.
 - Python 3 (standard library only — no pip installs)
 
 ## Configure
